@@ -1,0 +1,80 @@
+package net.cyvfabric.protocol;
+
+import net.cyvfabric.event.events.ParkourTickListener;
+import net.cyvfabric.util.parkour.LandingBlock;
+import net.cyvfabric.util.parkour.LandingMode;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.phys.AABB;
+import org.mcpk.protocol.client.fabric.ParkourProtocolService;
+import org.mcpk.protocol.core.model.BoundingBox;
+import org.mcpk.protocol.core.model.LandingBlockMode;
+import org.mcpk.protocol.core.packet.clientbound.AddLandingBlockPacket;
+import org.mcpk.protocol.core.packet.clientbound.RemoveLandingBlockPacket;
+
+import java.util.LinkedHashMap;
+import java.util.UUID;
+
+// TODO: Info messages in chat?
+// TODO: Configuration option to disable server landing blocks?
+public final class ParkourProtocolIntegration {
+
+    /// Server landing blocks by their protocol id, oldest first. Only accessed on the client thread.
+    private static final LinkedHashMap<UUID, LandingBlock> serverLandingBlocks = new LinkedHashMap<>();
+
+    private ParkourProtocolIntegration() {
+    }
+
+    public static void register() {
+        ParkourProtocolService service = ParkourProtocolService.get();
+        // Handlers run on the network thread; landing blocks are used on the client thread.
+        service.registerHandler(AddLandingBlockPacket.class,
+                packet -> Minecraft.getInstance().execute(() -> addLandingBlock(packet)));
+        service.registerHandler(RemoveLandingBlockPacket.class,
+                packet -> Minecraft.getInstance().execute(() -> removeLandingBlock(packet.getId())));
+
+        // TODO: Replace this with the upcoming session listener
+        ClientPlayConnectionEvents.DISCONNECT.register(
+          (_, client) -> client.execute(ParkourProtocolIntegration::clear));
+    }
+
+    private static void addLandingBlock(AddLandingBlockPacket packet) {
+        LandingBlock landingBlock = new LandingBlock(
+          toAABB(packet.getBoundingBox()), toLandingMode(packet.getMode()));
+
+        // Re-adding an id replaces the old block and moves it to the end, so it counts as the newest.
+        serverLandingBlocks.putLast(packet.getId(), landingBlock);
+        ParkourTickListener.landingBlock = landingBlock;
+    }
+
+    private static void removeLandingBlock(UUID id) {
+        LandingBlock removed = serverLandingBlocks.remove(id);
+        if (removed == null || ParkourTickListener.landingBlock != removed) return;
+
+      ParkourTickListener.landingBlock = serverLandingBlocks.lastEntry() != null
+        ? serverLandingBlocks.lastEntry().getValue()
+        : null;
+    }
+
+    private static void clear() {
+        if (serverLandingBlocks.containsValue(ParkourTickListener.landingBlock)) {
+            ParkourTickListener.landingBlock = null;
+        }
+        serverLandingBlocks.clear();
+    }
+
+    private static AABB toAABB(BoundingBox box) {
+        return new AABB(
+          box.getMin().getX(), box.getMin().getY(), box.getMin().getZ(),
+          box.getMax().getX(), box.getMax().getY(), box.getMax().getZ());
+    }
+
+    private static LandingMode toLandingMode(LandingBlockMode mode) {
+        return switch (mode) {
+            case LAND -> LandingMode.landing;
+            case HIT -> LandingMode.hit;
+            case Z_NEO -> LandingMode.z_neo;
+            case ENTER -> LandingMode.enter;
+        };
+    }
+}
