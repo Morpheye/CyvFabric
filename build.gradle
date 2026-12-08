@@ -20,6 +20,10 @@ dependencies {
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+	// Parkour Protocol. Bundled as jar-in-jar.
+	implementation "org.mcpk.protocol:client-fabric:${project.parkour_protocol_version}"
+	include "org.mcpk.protocol:client-fabric:${project.parkour_protocol_version}"
 }
 
 processResources {
