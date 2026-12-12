@@ -11,6 +11,8 @@ import net.cyvfabric.gui.GuiMacro;
 import net.cyvfabric.util.CyvCommand;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
+import org.mcpk.protocol.client.fabric.ParkourProtocolService;
+import org.mcpk.protocol.core.model.CommonPermissions;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.util.ArrayList;
@@ -34,11 +36,11 @@ public class CommandMacro extends CyvCommand {
     }
 
     public static void runMacro(String[] args) {
-        MacroFileInit.swapFile(CyvClientConfig.getString("currentMacro", "macro"));
-        if (!Minecraft.getInstance().isLocalServer()) {
+        if (!canExecuteMacros()) {
             CyvFabric.sendChatMessage("No permission to run macro.");
             return;
         }
+        MacroFileInit.swapFile(CyvClientConfig.getString("currentMacro", "macro"));
 
         try {
             if (macroRunning == 0) {
@@ -72,4 +74,8 @@ public class CommandMacro extends CyvCommand {
         macro.add(params);
     }
 
+    private static boolean canExecuteMacros() {
+        return Minecraft.getInstance().isLocalServer()
+          || ParkourProtocolService.get().hasPermission(CommonPermissions.EXECUTE_MACROS);
+    }
 }
