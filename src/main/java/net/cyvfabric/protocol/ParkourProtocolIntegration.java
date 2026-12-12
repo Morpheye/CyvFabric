@@ -3,9 +3,11 @@ package net.cyvfabric.protocol;
 import net.cyvfabric.event.events.ParkourTickListener;
 import net.cyvfabric.util.parkour.LandingBlock;
 import net.cyvfabric.util.parkour.LandingMode;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.NonNull;
+import org.mcpk.protocol.client.common.ClientSession;
+import org.mcpk.protocol.client.common.ClientSessionListener;
 import org.mcpk.protocol.client.fabric.ParkourProtocolService;
 import org.mcpk.protocol.core.model.BoundingBox;
 import org.mcpk.protocol.core.model.LandingBlockMode;
@@ -33,9 +35,12 @@ public final class ParkourProtocolIntegration {
         service.registerHandler(RemoveLandingBlockPacket.class,
                 packet -> Minecraft.getInstance().execute(() -> removeLandingBlock(packet.getId())));
 
-        // TODO: Replace this with the upcoming session listener
-        ClientPlayConnectionEvents.DISCONNECT.register(
-          (_, client) -> client.execute(ParkourProtocolIntegration::clear));
+        service.registerSessionListener(new ClientSessionListener() {
+            @Override
+            public void onSessionEnd(@NonNull ClientSession session) {
+                Minecraft.getInstance().execute(ParkourProtocolIntegration::clear);
+            }
+        });
     }
 
     private static void addLandingBlock(AddLandingBlockPacket packet) {
