@@ -8,6 +8,7 @@ import net.cyvfabric.config.CyvClientColorHelper;
 import net.cyvfabric.config.CyvClientConfig;
 import net.cyvfabric.gui.config.ConfigPanel;
 import net.cyvfabric.gui.config.panels.*;
+import net.cyvfabric.protocol.ParkourProtocolIntegration;
 import net.cyvfabric.util.CyvGui;
 import net.cyvfabric.util.GuiUtils;
 import net.minecraft.client.Minecraft;
@@ -151,6 +152,10 @@ public class GuiModConfig extends CyvGui {
         panels.add(new ConfigPanelToggle(idx++, "highlightLandingCond", "Highlight Landing Conditions", this));
         panels.add(new ConfigPanelToggle(idx++, "momentumPbCancelling", "Momentum PB Cancelling", this));
         panels.add(new ConfigPanelToggle(idx++, "frameBasedAngles", "Frame-based Angles", this));
+        panels.add(new ConfigPanelToggle(idx++, "serverLandingBlocks", "Server Landing Blocks", this) {
+            public void onValueChange() {
+                if (!CyvClientConfig.getBoolean("serverLandingBlocks", true)) ParkourProtocolIntegration.clear();
+        }});
         panels.add(new ConfigPanelEmptySpace(idx++, this));
 
         //inertia

@@ -1,5 +1,7 @@
 package net.cyvfabric.protocol;
 
+import net.cyvfabric.CyvFabric;
+import net.cyvfabric.config.CyvClientConfig;
 import net.cyvfabric.event.events.ParkourTickListener;
 import net.cyvfabric.util.parkour.LandingBlock;
 import net.cyvfabric.util.parkour.LandingMode;
@@ -17,8 +19,6 @@ import org.mcpk.protocol.core.packet.clientbound.RemoveLandingBlockPacket;
 import java.util.LinkedHashMap;
 import java.util.UUID;
 
-// TODO: Info messages in chat?
-// TODO: Configuration option to disable server landing blocks?
 public final class ParkourProtocolIntegration {
 
     /// Server landing blocks by their protocol id, oldest first. Only accessed on the client thread.
@@ -43,25 +43,35 @@ public final class ParkourProtocolIntegration {
         });
     }
 
+    private static boolean isEnabled() {
+        return CyvClientConfig.getBoolean("serverLandingBlocks", true);
+    }
+
     private static void addLandingBlock(AddLandingBlockPacket packet) {
+        if (!isEnabled()) return;
+
         LandingBlock landingBlock = new LandingBlock(
           toAABB(packet.getBoundingBox()), toLandingMode(packet.getMode()));
 
         // Re-adding an id replaces the old block and moves it to the end, so it counts as the newest.
         serverLandingBlocks.putLast(packet.getId(), landingBlock);
         ParkourTickListener.landingBlock = landingBlock;
+        CyvFabric.sendChatMessage("Server set new landing block.");
     }
 
     private static void removeLandingBlock(UUID id) {
         LandingBlock removed = serverLandingBlocks.remove(id);
-        if (removed == null || ParkourTickListener.landingBlock != removed) return;
+        if (removed == null) return;
+
+        CyvFabric.sendChatMessage("Server removed landing block.");
+        if (ParkourTickListener.landingBlock != removed) return;
 
       ParkourTickListener.landingBlock = serverLandingBlocks.lastEntry() != null
         ? serverLandingBlocks.lastEntry().getValue()
         : null;
     }
 
-    private static void clear() {
+    public static void clear() {
         if (serverLandingBlocks.containsValue(ParkourTickListener.landingBlock)) {
             ParkourTickListener.landingBlock = null;
         }
