@@ -61,7 +61,7 @@ public class GuiLb extends CyvGui {
 
         this.condToggle = Button.builder(Component.nullToEmpty("Cond Visible: " + CyvClientConfig.getBoolean("highlightLandingCond", false)), (widget) -> {
                     CyvClientConfig.set("highlightLandingCond", !CyvClientConfig.getBoolean("highlightLandingCond", false));
-                    bbToggle.setMessage(Component.nullToEmpty("Cond Visible: " + CyvClientConfig.getBoolean("highlightLandingCond", false)));
+                    condToggle.setMessage(Component.nullToEmpty("Cond Visible: " + CyvClientConfig.getBoolean("highlightLandingCond", false)));
                 }).bounds(this.width - 155, 80, 150, 20)
                 .build();
 

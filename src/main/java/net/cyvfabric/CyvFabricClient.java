@@ -20,6 +20,7 @@ public class CyvFabricClient implements ClientModInitializer {
         ParkourTickListener.register();
         MacroListener.register();
         SprintSneakHandler.register();
+        LandingBlockRenderer.register();
 
         CyvFabric.LOGGER.info("CyvFabric client initialized!");
     }
