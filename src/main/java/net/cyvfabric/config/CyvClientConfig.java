@@ -31,6 +31,7 @@ public class CyvClientConfig {
         configFields.put("momentumPbCancelling", new ConfigValue<Boolean>(false));
 
         configFields.put("frameBasedAngles", new ConfigValue<Boolean>(false));
+        configFields.put("serverLandingBlocks", new ConfigValue<Boolean>(true));
 
         //inertia listener
         configFields.put("inertiaEnabled", new ConfigValue<Boolean>(false));

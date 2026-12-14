@@ -51,8 +51,12 @@ public class LandingBlock {
     }
 
     public LandingBlock(AABB bounds) {
+        this(bounds, LandingMode.landing);
+    }
+
+    public LandingBlock(AABB bounds, LandingMode mode) {
         this.pos = BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ);
-        this.mode = LandingMode.landing;
+        this.mode = mode;
         this.axis = LandingAxis.both;
         this.isBox = false;
 

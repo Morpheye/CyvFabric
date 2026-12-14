@@ -4,9 +4,13 @@ import net.cyvfabric.config.CyvClientConfig;
 import net.cyvfabric.util.parkour.LandingBlock;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.minecraft.client.Minecraft;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.world.phys.AABB;
+import org.mcpk.protocol.client.common.ClientSession;
+import org.mcpk.protocol.client.fabric.ParkourProtocolService;
+import org.mcpk.protocol.core.model.CommonPermissions;
 
 /// Highlights the landing block / momentum block (and their offset conditions) in the world
 public class LandingBlockRenderer {
@@ -24,6 +28,8 @@ public class LandingBlockRenderer {
     }
 
     private static void render(LevelRenderContext context) {
+        if (!canHighlightLandingBlocks()) return;
+
         LandingBlock landingBlock = ParkourTickListener.landingBlock;
         LandingBlock momentumBlock = ParkourTickListener.momentumBlock;
 
@@ -36,6 +42,13 @@ public class LandingBlockRenderer {
             if (landingBlock != null) drawBounds(landingBlock, LB_STYLE);
             if (momentumBlock != null) drawBounds(momentumBlock, MM_STYLE);
         }
+    }
+
+    private static boolean canHighlightLandingBlocks() {
+        if (Minecraft.getInstance().isLocalServer()) return true;
+
+        ClientSession session = ParkourProtocolService.get().getSession();
+        return session == null || session.hasPermission(CommonPermissions.HIGHLIGHT_LANDING_BLOCKS);
     }
 
     private static void drawBounds(LandingBlock block, GizmoStyle style) {

@@ -3,6 +3,7 @@ package net.cyvfabric;
 import net.cyvfabric.event.*;
 import net.cyvfabric.event.events.*;
 import net.cyvfabric.hud.HUDManager;
+import net.cyvfabric.protocol.ParkourProtocolIntegration;
 import net.fabricmc.api.ClientModInitializer;
 
 //Client-sided portion of the mod
@@ -21,6 +22,8 @@ public class CyvFabricClient implements ClientModInitializer {
         MacroListener.register();
         SprintSneakHandler.register();
         LandingBlockRenderer.register();
+
+        ParkourProtocolIntegration.register();
 
         CyvFabric.LOGGER.info("CyvFabric client initialized!");
     }
